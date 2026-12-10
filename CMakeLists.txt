@@ -33,8 +33,10 @@ find_package(Git QUIET)
 if (NOT EMSCRIPTEN)
 foreach(runtime_patch IN ITEMS
         "lib/N64ModernRuntime|patches/runtime/N64ModernRuntime.patch"
+        "lib/N64ModernRuntime|patches/runtime/librecomp-exit.patch"
         "lib/RecompFrontend|patches/runtime/RecompFrontend.patch"
-        "lib/rt64|patches/runtime/rt64-camera-cuts.patch")
+        "lib/rt64|patches/runtime/rt64-camera-cuts.patch"
+        "lib/rt64|patches/runtime/rt64-2d-snap.patch")
     string(REPLACE "|" ";" runtime_patch_parts "${runtime_patch}")
     list(GET runtime_patch_parts 0 patch_dir)
     list(GET runtime_patch_parts 1 patch_file)
@@ -59,7 +61,7 @@ foreach(required RecompiledFuncs/funcs.h rsp/aspMain.cpp recomp-input/module_tab
     endif()
 endforeach()
 
-set(GAME_VERSION "1.2.2" CACHE STRING "Version shown in the launcher")
+set(GAME_VERSION "1.2.5" CACHE STRING "Version shown in the launcher")
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/game_version.h.tmp"
     "#pragma once\ninline constexpr const char* game_version = \"${GAME_VERSION}\";\n")
@@ -163,6 +165,8 @@ set (SOURCES
     ${CMAKE_SOURCE_DIR}/src/game/camera.cpp
     ${CMAKE_SOURCE_DIR}/src/game/crt_filter.cpp
     ${CMAKE_SOURCE_DIR}/src/game/vsync.cpp
+    ${CMAKE_SOURCE_DIR}/src/game/fog.cpp
+    ${CMAKE_SOURCE_DIR}/src/game/multiplayer.cpp
     ${CMAKE_SOURCE_DIR}/src/game/tv_background.cpp
     ${CMAKE_SOURCE_DIR}/src/game/cheats.cpp
     ${CMAKE_SOURCE_DIR}/src/game/n64_slowdown.cpp

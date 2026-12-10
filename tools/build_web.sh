@@ -62,8 +62,10 @@ N64Recomp lib/N64ModernRuntime/N64Recomp $(shared N64Recomp)
 RecompFrontend lib/RecompFrontend $(shared RecompFrontend)"
 # The game's own patches: <checkout> <patch>, as CMakeLists.txt and tools/recompile.sh apply them.
 own_patches="lib/N64ModernRuntime patches/runtime/N64ModernRuntime.patch
+lib/N64ModernRuntime patches/runtime/librecomp-exit.patch
 lib/RecompFrontend patches/runtime/RecompFrontend.patch
 lib/rt64 patches/runtime/rt64-camera-cuts.patch
+lib/rt64 patches/runtime/rt64-2d-snap.patch
 lib/N64ModernRuntime/N64Recomp patches/N64Recomp.patch"
 stamp="$(git -C $browser rev-parse HEAD) $( (cat patches/runtime/*.patch patches/N64Recomp.patch web/patches/*.patch \
     web/patches/files.txt; echo "$web_patches") | sha1sum | cut -c1-40)"

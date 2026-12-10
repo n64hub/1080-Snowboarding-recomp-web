@@ -1,4 +1,4 @@
-1080 Snowboarding: Recompiled 1.2.2 for Windows
+1080 Snowboarding: Recompiled 1.2.5 for Windows
 
 1. Unzip this folder anywhere (use a new folder, not over an older version).
 2. Run 1080SnowboardingRecompiled.exe.
@@ -15,6 +15,22 @@ problem happens.
 
 Needs Windows 10 or 11 (64-bit) and a GPU with Vulkan (the default) or Direct3D 12 (selectable in Settings > Graphics).
 The ROM is not included.
+
+Changes in 1.2.5: Fog can be set per course. The launcher's new "Fog by
+Course" list (also in Settings > Graphics) has an On/Off option for each
+course (all On by default). Turn a course Off to remove the fog there only.
+The main Fog option still removes it everywhere when set to Off.
+
+Changes in 1.2.4: New Fog setting (launcher main page and Settings >
+Graphics, on by default). Off removes the fog everywhere in the game, so far
+scenery stays clear. Use it with the Maximum draw distance.
+
+Changes in 1.2.3: Local multiplayer is fixed: both controllers no longer
+control the same player. 2P VS gives each player their own controller. Choosing
+2P VS opens "Assign Controllers": player 1 presses a button on their
+controller (or a key, to use the keyboard), then player 2 does the same, and
+then choose Confirm. Before, every controller moved both riders. The other
+modes still let any controller or the keyboard drive player 1.
 
 Changes in 1.2.2: With a TV background on, the game now renders at the same
 resolution as without one and is scaled down into the TV's screen. This is

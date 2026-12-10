@@ -9,6 +9,7 @@
 #include "launcher.h"
 #include "game_achievements.h"
 #include "game_cheats.h"
+#include "game_config.h"
 
 #include <cmath>
 #include <filesystem>
@@ -533,10 +534,15 @@ void build_launcher(LauncherMenu* menu) {
         add_config_row(context, settings_view, "n64_slowdown");
         add_heading(context, settings_view, "View");
         add_config_row(context, settings_view, "draw_distance");
+        add_config_row(context, settings_view, "fog");
         add_config_row(context, settings_view, "field_of_view");
         add_config_row(context, settings_view, "rider_shadow");
         add_config_row(context, settings_view, "ice_reflection");
         add_config_row(context, settings_view, "board_thickness");
+        add_heading(context, settings_view, "Fog by Course");
+        for (size_t i = 0; i < game::fog_course_option_count(); i++) {
+            add_config_row(context, settings_view, game::fog_course_option_id(i));
+        }
 
         achievements_view = context.create_element<Element>(panel, 0, "div", false);
         achievements_view->set_display(Display::None);
