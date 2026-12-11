@@ -5696,3 +5696,23 @@ index c2ac03b..0d047d4 100644
  #else
      textureSamples[0] = sampleTextureLevel(rdpTile, gpuTile, filterBilerp, filterAverage, linearFiltering, uvCoord, tlut, canDecodeTMEM, RDPMipLevels[0], usesHDR);
      
+diff --git a/src/shared/rt64_texture_decoder.h b/src/shared/rt64_texture_decoder.h
+index 36c9e83..321b31c 100644
+--- a/src/shared/rt64_texture_decoder.h
++++ b/src/shared/rt64_texture_decoder.h
+@@ -22,8 +22,13 @@ namespace interop {
+ #define HLSL_AND(a, b) (a && b)
+ #define HLSL_OR(a, b) (a || b)
+ #else
+-#define TMEM_TEXTURE_TYPE Texture1D<uint>
+-#define TMEM_TEXTURE_LOAD(tmem, coord) tmem.Load(coord)
++// TMEM is a 1D R8_UINT texture unless the includer reads it from somewhere else (FbRendererCommon.hlsli).
++#ifndef TMEM_SOURCE
++#define TMEM_SOURCE Texture1D<uint>
++#define TMEM_LOAD(TMEM, address) TMEM.Load(int2(address, 0))
++#endif
++#define TMEM_TEXTURE_TYPE TMEM_SOURCE
++#define TMEM_TEXTURE_LOAD(tmem, coord) TMEM_LOAD(tmem, (coord).x)
+ #define HLSL_AND(a, b) and(a, b)
+ #define HLSL_OR(a, b) or(a, b)
+ #endif
