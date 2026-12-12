@@ -34,7 +34,7 @@
 # N64ModernRuntime: the game's sp.cpp answers the scheduler's yield of a graphics task itself (it reports the task
 # yielded and runs the audio task, then the graphics task's restart sends nothing to the renderer), so the web's
 # rsp::yield_asked in osSpTaskYield is left out there; its task_submitted is kept.
-# merged from N64Recomp-browser d428740d51d376f1e909dc6ca1fe78653deae75b
+# merged from N64Recomp-browser 62cfaf9728e3e76012027395d71da8d545f2f2f6
 rt64 src/gui/rt64_file_dialog.cpp
 rt64 src/gui/rt64_inspector.cpp
 rt64 src/hle/rt64_game_frame.cpp
