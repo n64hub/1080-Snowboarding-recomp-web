@@ -1,8 +1,68 @@
 diff --git a/recompinput/src/profiles.cpp b/recompinput/src/profiles.cpp
-index fe89661..10ab96f 100644
+index fe89661..6871d36 100644
 --- a/recompinput/src/profiles.cpp
 +++ b/recompinput/src/profiles.cpp
-@@ -459,6 +459,21 @@ namespace recompinput {
+@@ -112,8 +112,30 @@ namespace recompinput {
+         return -1;
+     }
+ 
++#ifdef __EMSCRIPTEN__
++    // Whether a player is the first one, in player order, assigned the keyboard. A page is played on one keyboard, beside
++    // pads or not: 2P VS with a pad for player 1 put the keyboard on player 2, whose profile upstream makes with no keys
++    // (a profile past player 1's is cleared, since keyboard players share the keys), so player 2 could not move. The
++    // first keyboard player's profile gets the keys instead, as player 1's does upstream: single-player mode's, which
++    // they played the menus with, or the defaults on Reset to defaults. A later keyboard player's starts with none.
++    static bool is_first_keyboard_player(int player_index) {
++        for (int i = 0; i < player_index; i++) {
++            if (players::get_player_input_device(i) == InputDevice::Keyboard) {
++                return false;
++            }
++        }
++        return players::get_player_input_device(player_index) == InputDevice::Keyboard;
++    }
++#endif
++
+     void profiles::reset_profile_bindings(int profile_index, InputDevice device) {
++#ifdef __EMSCRIPTEN__
++        const int mp_keyboard_player_index =
++            device == InputDevice::Keyboard ? get_mp_keyboard_player_index(profile_index) : -1;
++        const bool clear_bindings = mp_keyboard_player_index > 0 && !is_first_keyboard_player(mp_keyboard_player_index);
++#else
+         const bool clear_bindings = device == InputDevice::Keyboard && get_mp_keyboard_player_index(profile_index) > 0;
++#endif
+         for (size_t i = 0; i < recompinput::num_game_inputs; i++) {
+             GameInput input = static_cast<GameInput>(i);
+             if (clear_bindings) {
+@@ -215,6 +237,28 @@ namespace recompinput {
+             break;
+         case InputDevice::Keyboard:
+             players_input_profile_indices[player_index].second = profile_index;
++#ifdef __EMSCRIPTEN__
++            // The first keyboard player's own profile with no keys bound gets single-player mode's (above).
++            if (profile_index >= 0 && profile_index == get_mp_keyboard_profile_index(player_index) &&
++                is_first_keyboard_player(player_index)) {
++                const int sp_profile_index = get_sp_keyboard_profile_index();
++                bool bound = false;
++                for (size_t input = 0; input < num_game_inputs; input++) {
++                    for (size_t binding_index = 0; binding_index < num_bindings_per_input; binding_index++) {
++                        bound |= get_input_binding(profile_index, static_cast<GameInput>(input), binding_index) !=
++                            InputField{};
++                    }
++                }
++                if (!bound && sp_profile_index >= 0 && sp_profile_index != profile_index) {
++                    for (size_t input = 0; input < num_game_inputs; input++) {
++                        for (size_t binding_index = 0; binding_index < num_bindings_per_input; binding_index++) {
++                            set_input_binding(profile_index, static_cast<GameInput>(input), binding_index,
++                                get_input_binding(sp_profile_index, static_cast<GameInput>(input), binding_index));
++                        }
++                    }
++                }
++            }
++#endif
+             break;
+         default:
+             assert(false && "Unknown input device.");
+@@ -459,6 +503,21 @@ namespace recompinput {
      }
  
      static void add_input_bindings(json& out, int profile_index, GameInput input) {
@@ -24,7 +84,7 @@ index fe89661..10ab96f 100644
          const std::string& input_name = recompinput::get_game_input_enum_name(input);
          json& out_array = out[input_name];
          out_array = json::array();
-@@ -485,6 +500,9 @@ namespace recompinput {
+@@ -485,6 +544,9 @@ namespace recompinput {
              profile["custom"] = profiles::is_input_profile_custom(i);
              profile["mappings"] = json();
  
